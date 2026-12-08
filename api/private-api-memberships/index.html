@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Organization Membership Reads API | Showpass</title>
+    <meta name="description" content="Read current organization members using a scoped developer API key, with group and level names, exact filters and bounded pagination." />
+    <meta name="author" content="Showpass Devs" />
+    <meta name="robots" content="index, follow" />
+    <meta name="language" content="English" />
+    <meta name="revisit-after" content="7 days" />
+
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-5LHTDWBG');</script>
+    <!-- End Google Tag Manager -->
+
+    <!-- Preconnect to external domains for performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://dbx9avwd2hnkj.cloudfront.net">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:title" content="Organization Membership Reads API | Showpass" />
+    <meta property="og:description" content="Read current organization members using a scoped developer API key, with group and level names, exact filters and bounded pagination." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://dev.showpass.com/" />
+    <meta property="og:image" content="https://dbx9avwd2hnkj.cloudfront.net/static/assets/img/showpass-og.jpg" />
+    <meta property="og:site_name" content="Showpass Developer Documentation" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@showpassevents" />
+    <meta name="twitter:title" content="Organization Membership Reads API | Showpass" />
+    <meta name="twitter:description" content="Read current organization members using a scoped developer API key, with group and level names, exact filters and bounded pagination." />
+    <meta name="twitter:image" content="https://dbx9avwd2hnkj.cloudfront.net/static/assets/img/showpass-og.jpg" />
+
+    <!-- Favicon and app icons -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.ico" />
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://dev.showpass.com/" />
+    
+    <!-- Sitemap reference -->
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Showpass Developer Documentation",
+      "description": "Comprehensive developer documentation for Showpass API, JavaScript SDK, WordPress Plugin, Webhooks, and Google Tag Manager integration.",
+      "url": "https://dev.showpass.com",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Showpass",
+        "url": "https://showpass.com",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://dbx9avwd2hnkj.cloudfront.net/static/assets/img/showpass-logo.png"
+        }
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://dev.showpass.com/?search={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+    </script>
+    <script type="module" crossorigin src="/assets/index-WI-xQP5I.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D3878nHk.css">
+  </head>
+
+  <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5LHTDWBG"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    
+    <div id="root"><div id="ssg-prerender" style="font-family:sans-serif;max-width:860px;margin:0 auto;padding:2rem 1rem">
+  <nav style="margin-bottom:1.5rem"><a href="/" style="color:#4f46e5;text-decoration:none">← Showpass Developer Docs</a></nav>
+  <article><h1>Organization Membership Reads</h1>
+<p>Use these endpoints to reconcile an organization&#39;s current issued memberships without signing in as each patron. This contract requires the corresponding backend release; a local reference build does not establish deployment.</p>
+<h2>Access requirements</h2>
+<p>Create an employee linked API key with <code>memberships:read</code> in <strong>Integrations → API → API keys</strong>. The employee must currently have <strong>Manage Memberships</strong> (<code>manage_memberships</code>) or <strong>All Access</strong> for the organization. Send the secret from your server using <code>Authorization: Token &lt;developer-api-key&gt;</code>.</p>
+<p>Scopes and current employee permission are both required. Revocation, expiry, employee removal and permission reductions affect subsequent requests. Ticket scanning and order history scopes do not grant member access.</p>
+<p>See the <a href="/api/private-api-overview">API key guide</a>, <a href="/openapi/organization-memberships.html">interactive member reference</a> and <a href="/openapi/organization-memberships.openapi.json">OpenAPI 3.1 download</a>. The focused contract is version <code>1.0.0</code>.</p>
+<h2>List and retrieve members</h2>
+<pre><code class="language-http">GET /api/venue/{venueId}/memberships/members/
+GET /api/venue/{venueId}/memberships/members/{memberId}/
+Authorization: Token &lt;developer-api-key&gt;
+</code></pre>
+<p>The organization must match the key. Only members whose customer, level and optional group belong to that organization are returned. Foreign or inaccessible member IDs return <code>404</code> on detail reads. An authenticated patron&#39;s <code>/api/user/</code> memberships remain a separate API.</p>
+<p>Both routes support exact <code>id</code>, <code>membership_group</code>, <code>membership_level</code>, <code>venue_user</code> and <code>status</code> filters. IDs are positive whole numbers. Status uses the member status values in the generated schema, such as <code>ms_active</code> and <code>ms_disabled</code>. Unknown or repeated parameters return <code>400</code>. Barcode search, invoice filters, custom ordering and relationship expansions are unsupported.</p>
+<pre><code class="language-http">GET /api/venue/42/memberships/members/?membership_group=101&amp;status=ms_active&amp;page_size=20&amp;page=1
+</code></pre>
+<p>Lists are ordered by ascending member ID. <code>page_size</code> defaults to 100 and accepts 1 through 100. <code>page</code> accepts 1 through 1000. Follow the returned pagination links within those limits. This API does not promise a consistent snapshot across pages, an update cursor or complete synchronization beyond the page cap.</p>
+<p>Synthetic list response:</p>
+<pre><code class="language-json">{
+  &quot;count&quot;: 1,
+  &quot;next&quot;: null,
+  &quot;previous&quot;: null,
+  &quot;next_page_number&quot;: null,
+  &quot;previous_page_number&quot;: null,
+  &quot;page_number&quot;: 1,
+  &quot;num_pages&quot;: 1,
+  &quot;next_list&quot;: [],
+  &quot;previous_list&quot;: [],
+  &quot;results&quot;: [
+    {
+      &quot;id&quot;: 701,
+      &quot;venue&quot;: 42,
+      &quot;venue_user&quot;: 901,
+      &quot;membership_group&quot;: 101,
+      &quot;membership_group_name&quot;: &quot;Community&quot;,
+      &quot;membership_level&quot;: 201,
+      &quot;membership_level_name&quot;: &quot;Gold&quot;,
+      &quot;status&quot;: &quot;ms_active&quot;,
+      &quot;quantity&quot;: 1,
+      &quot;last_status_change&quot;: null,
+      &quot;expiry_date&quot;: &quot;2027-01-01T00:00:00Z&quot;
+    }
+  ]
+}
+</code></pre>
+<p>Synthetic detail response for <code>/api/venue/42/memberships/members/701/</code>:</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: 701,
+  &quot;venue&quot;: 42,
+  &quot;venue_user&quot;: 901,
+  &quot;membership_group&quot;: 101,
+  &quot;membership_group_name&quot;: &quot;Community&quot;,
+  &quot;membership_level&quot;: 201,
+  &quot;membership_level_name&quot;: &quot;Gold&quot;,
+  &quot;status&quot;: &quot;ms_active&quot;,
+  &quot;quantity&quot;: 1,
+  &quot;last_status_change&quot;: null,
+  &quot;expiry_date&quot;: &quot;2027-01-01T00:00:00Z&quot;
+}
+</code></pre>
+<h2>Field meanings and privacy</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type and meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>id</code></td>
+<td>Integer issued member ID</td>
+</tr>
+<tr>
+<td><code>venue</code></td>
+<td>Integer organization ID</td>
+</tr>
+<tr>
+<td><code>venue_user</code></td>
+<td>Integer customer ID within the organization</td>
+</tr>
+<tr>
+<td><code>membership_group</code></td>
+<td>Integer current group ID, or null</td>
+</tr>
+<tr>
+<td><code>membership_group_name</code></td>
+<td>String current group name, or null when no group is associated</td>
+</tr>
+<tr>
+<td><code>membership_level</code></td>
+<td>Integer current level ID; required</td>
+</tr>
+<tr>
+<td><code>membership_level_name</code></td>
+<td>String current level name; required</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>String current member status from the generated enum</td>
+</tr>
+<tr>
+<td><code>quantity</code></td>
+<td>Integer membership quantity</td>
+</tr>
+<tr>
+<td><code>last_status_change</code></td>
+<td>Date and time string, or null</td>
+</tr>
+<tr>
+<td><code>expiry_date</code></td>
+<td>Date and time string, or null</td>
+</tr>
+</tbody></table>
+<p>Names reflect the member&#39;s <strong>current</strong> group and level, including later renames. They do not establish names or level configuration at the source purchase or webhook event. A missing group returns both <code>membership_group: null</code> and <code>membership_group_name: null</code>; the required level is still returned. Webhook name snapshots are separate from these reads.</p>
+<p>The response omits personal contact fields, global user IDs, scan credentials, employee details and expanded purchase or benefit records. Creation, renewal, transfer, cancellation, scanning, exports and other writes are outside this read contract.</p>
+<h2>Errors and request limits</h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>400</code></td>
+<td>Invalid, unsupported or repeated filters; invalid or oversized pagination</td>
+</tr>
+<tr>
+<td><code>401</code></td>
+<td>Invalid, revoked or expired key; removed employee access, disabled account or no effective permissions</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>Missing scope, insufficient current permission, wrong organization or unsupported operation</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>Member absent, filtered or inaccessible; page unavailable</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>Request budget exhausted; honor <code>Retry-After</code></td>
+</tr>
+<tr>
+<td><code>503</code></td>
+<td>Shared request limiter unavailable; retry later</td>
+</tr>
+</tbody></table>
+<p>Shared limits are 60 requests per key and 300 per organization per minute. These reads do not change membership state or submit asynchronous jobs.</p>
+</article>
+</div></div>
+    <!-- IMPORTANT: DO NOT REMOVE THIS SCRIPT TAG OR THIS VERY COMMENT! -->
+    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
+  </body>
+</html>
