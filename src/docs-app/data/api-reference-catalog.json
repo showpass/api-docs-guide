@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "private-api-events",
+    "title": "Events API",
+    "guidePath": "/api/private-api-overview",
+    "schemaPath": "/openapi/organizer-events.openapi.json",
+    "contractVersion": "2.0.1",
+    "sha256": "0ec13806f4bf9d34db446d0574b020492cf38a7e1f472ec838c4b99d13c78c53",
+    "sourceRevision": "82324e521775d8c4d031f5caa347f806a4ca1580"
+  },
+  {
+    "slug": "private-api-memberships-reference",
+    "title": "Memberships API",
+    "description": "List and retrieve current organization members, including their membership group and level names.",
+    "guidePath": "/api/private-api-memberships",
+    "schemaPath": "/openapi/organization-memberships.openapi.json",
+    "contractVersion": "1.0.0",
+    "sha256": "10536ef70565e1b2b4f838bdf2b70162db60d6d33db49656a04186379372a9dc",
+    "sourceRevision": "afbad82a491d894745ffe5d0a5aa9a5d42ee1e71"
+  }
+]
