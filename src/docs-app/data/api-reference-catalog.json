@@ -4,9 +4,9 @@
     "title": "Events API",
     "guidePath": "/api/private-api-overview",
     "schemaPath": "/openapi/organizer-events.openapi.json",
-    "contractVersion": "1.0.2",
-    "sha256": "20440a4f5b065f6c06662e7651a19454a3b2266e73721561cacb3b893544d76f",
-    "sourceRevision": "7be8d7c58d930945c23e986f9fc31bf2a5195bcd"
+    "contractVersion": "2.0.1",
+    "sha256": "0ec13806f4bf9d34db446d0574b020492cf38a7e1f472ec838c4b99d13c78c53",
+    "sourceRevision": "82324e521775d8c4d031f5caa347f806a4ca1580"
   },
   {
     "slug": "private-api-memberships-reference",
