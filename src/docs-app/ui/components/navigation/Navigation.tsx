@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { ExternalLink } from "lucide-react";
+import { Activity } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/shared/lib/utils.ts";
 import {
@@ -8,7 +8,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/shared/components/accordion.tsx";
+import { Separator } from "@/shared/components/separator.tsx";
 import { ThemeToggle } from "@/shared/components/ThemeToggle.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/tooltip.tsx";
 import { referencePath, referenceProfiles } from "@/docs-app/application/api-reference";
 import "./navigation.css";
 
@@ -790,18 +792,25 @@ const Navigation = ({ currentPath, onNavigate }: NavigationProps) => {
         </Accordion>
       </div>
 
-      <div className="border-t border-sidebar-border bg-sidebar px-5 py-2">
-        <a
-          href="https://status.showpass.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-        >
-          <ExternalLink aria-hidden="true" className="h-4 w-4" />
-          System Status
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+      <div className="flex shrink-0 items-center gap-2 border-t border-sidebar-border bg-sidebar py-2 pl-5 pr-3.5">
         <ThemeToggle />
+        <Separator orientation="vertical" className="h-5 bg-sidebar-border" />
+        <Tooltip delayDuration={300}>
+          <TooltipTrigger asChild>
+            <a
+              href="https://status.showpass.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="System Status (opens in a new tab)"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            >
+              <Activity aria-hidden="true" className="h-[18px] w-[18px]" />
+            </a>
+          </TooltipTrigger>
+          <TooltipContent side="top" align="end" sideOffset={12}>
+            System Status
+          </TooltipContent>
+        </Tooltip>
       </div>
     </div>
   );
