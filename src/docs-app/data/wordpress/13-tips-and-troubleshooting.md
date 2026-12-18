@@ -31,7 +31,7 @@ Shortcodes are the backbone of this plugin—small snippets of text in square br
 
 ## Common issues and solutions
 
-If widgets stop loading across multiple pages, check **Embedded Ticket Widgets** on [Showpass System Status](https://status.showpass.com/) before changing your WordPress settings.
+If widgets stop loading across multiple pages, check **Embedded Widgets** on [Showpass System Status](https://status.showpass.com/) before changing your WordPress settings.
 
 ### Event list is empty or shows wrong events
 
