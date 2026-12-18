@@ -4,6 +4,8 @@
 
 Returns public Showpass experiences for calendars, search pages, featured lists, and event cards. Each result includes a `slug` for linking to the experience or fetching its details.
 
+Check [Showpass System Status](https://status.showpass.com/) for current service availability, incident history and email updates. To follow incident notices in a feed reader, subscribe via [RSS](https://status.showpass.com/history.rss) or [Atom](https://status.showpass.com/history.atom).
+
 ---
 
 ## Endpoint

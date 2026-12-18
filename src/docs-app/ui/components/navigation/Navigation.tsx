@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { ExternalLink } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { cn } from "@/shared/lib/utils.ts";
 import {
@@ -790,6 +791,16 @@ const Navigation = ({ currentPath, onNavigate }: NavigationProps) => {
       </div>
 
       <div className="border-t border-sidebar-border bg-sidebar px-5 py-2">
+        <a
+          href="https://status.showpass.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-9 items-center gap-2 rounded-md px-2 text-sm text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+        >
+          <ExternalLink aria-hidden="true" className="h-4 w-4" />
+          System Status
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
         <ThemeToggle />
       </div>
     </div>
