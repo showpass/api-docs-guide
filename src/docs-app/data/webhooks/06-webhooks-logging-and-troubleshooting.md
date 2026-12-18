@@ -68,8 +68,6 @@ Each webhook log has these details:
 
 ## Common troubleshooting steps
 
-If several deliveries are delayed, compare the timestamps in your webhook log with the [Showpass incident history](https://status.showpass.com/history). Check [Showpass System Status](https://status.showpass.com/) for ongoing issues before retrying deliveries.
-
 ### Check Endpoint URL
 
 Ensure the URL configured in Showpass is correct, publicly accessible, and uses `https://`.
