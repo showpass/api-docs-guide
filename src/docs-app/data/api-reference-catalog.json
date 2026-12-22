@@ -9,6 +9,36 @@
     "sourceRevision": "82324e521775d8c4d031f5caa347f806a4ca1580"
   },
   {
+    "slug": "private-api-inventory",
+    "title": "Inventory API",
+    "description": "Read and manage organizer products and categories, and look up product attributes.",
+    "guidePath": "/api/private-api-overview",
+    "schemaPath": "/openapi/organizer-inventory.openapi.json",
+    "contractVersion": "1.0.0",
+    "sha256": "18b6b1654452afa469cb784ae587f9d26add9cf005ad86a03c29c765d93f2e37",
+    "sourceRevision": "e2e303087bf7f4af519449f24b3c665866c97b34"
+  },
+  {
+    "slug": "private-api-ticket-scanning",
+    "title": "Ticket Scanning API",
+    "description": "Verify ticket codes, record check-in, and manage check-in presets.",
+    "guidePath": "/api/private-api-overview",
+    "schemaPath": "/openapi/organizer-ticket-scanning.openapi.json",
+    "contractVersion": "1.1.0",
+    "sha256": "99732bbab509b0115d6ca7ec187cb0ef2a0b0bead6c924a57749932c0bdc3081",
+    "sourceRevision": "e6d877ec00ec9743bc80ab7983fefea542456877"
+  },
+  {
+    "slug": "private-api-tracking-links-reference",
+    "title": "Tracking Links API",
+    "description": "Create shareable tracking links and manage Quick Checkout Purchase links.",
+    "guidePath": "/api/private-api-overview",
+    "schemaPath": "/openapi/organizer-tracking-links.openapi.json",
+    "contractVersion": "1.0.0",
+    "sha256": "03b43ab475d488e6878f7328a9876417d8f6a69ebe9f8849b5fe356e4b74e22b",
+    "sourceRevision": "da7d8250757905eee74db81d5a098d4a9cf70238"
+  },
+  {
     "slug": "private-api-memberships-reference",
     "title": "Memberships API",
     "description": "List and retrieve current organization members, including their membership group and level names.",
