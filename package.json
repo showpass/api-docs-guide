@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "npm run test:types && npm run test:links && npm run test:widgets",
+    "test": "npm run test:types && npm run test:links && npm run test:widgets && npm run test:webhooks",
+    "test:webhooks": "node --test examples/webhooks/node-receiver.test.mjs",
     "test:types": "tsc --noEmit -p tsconfig.app.json",
     "test:links": "node scripts/validate-doc-links.mjs",
     "test:widgets": "node --test scripts/widget-sdk-loader.test.mjs scripts/checkout-restart.test.mjs scripts/widget-options.test.mjs",

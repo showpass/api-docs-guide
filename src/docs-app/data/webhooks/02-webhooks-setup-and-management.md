@@ -19,7 +19,7 @@ To start receiving webhook notifications from Showpass, you need to add and conf
 3.  **Configure the Endpoint:**
 
     - **Endpoint URL:** Enter the publicly accessible URL on your server or third-party service where Showpass should send the webhook POST requests. This URL must be active and capable of receiving HTTP POST requests.
-      - _Example for testing: You can use a service like [Webhook.site](https://webhook.site/) to get a temporary URL to inspect payloads._
+      - For testing, use a receiver you control. The dashboard test request includes the configured webhook secret in its JSON body. Do not send it to a public request inspector.
     - **Endpoint Name:** Add a title to help you identify the purpose of this webhook endpoint later (e.g., "CRM Integration for Purchases," "Slack Notifications for Refunds").
     - **Events:** Select the specific Showpass events for which you want this endpoint to receive notifications. You can typically choose from a list such as:
       - `invoice.purchase`
@@ -63,7 +63,7 @@ From the Webhooks section in your Showpass dashboard, you can typically manage y
   - Most webhook management interfaces provide an option to send a test event to a selected endpoint.
   - This is extremely useful for verifying that your endpoint URL is correctly configured, reachable, and that your receiving application can process the request format.
   - You can send an event to this webhook by clicking "Send Test". 
-  - The payload for a test event will typically contain a sample structure, allowing you to confirm your parsing logic.
+  - The test request contains webhook configuration data, including the `secret`, rather than a sample invoice. It has a root `id`, but no invoice `event_type` or `webhook_event_uuid` in the request body. Use it only with a trusted endpoint and do not log the raw body.
 
 - **Regenerate Secret Key:**
 
