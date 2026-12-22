@@ -445,7 +445,7 @@
             },
             "post": {
                 "operationId": "createOrganizerTrackingLink",
-                "description": "Requires a developer key bound to the organization and an employee with Manage Venues or All Access. The server sets the seller from the key organization and derives the owner from the event when provided. Supply a destination URL or event for an ordinary link. For Quick Checkout Purchase, provide eligible basket items in extra. The create completes synchronously. Check for an existing link before retrying an ambiguous request.",
+                "description": "Requires a developer key bound to the organization and an employee with Manage Venues or All Access. The server sets the seller from the key organization and derives the owner from the event when provided. Supply a destination URL or event for an ordinary link. For Quick Checkout Purchase, provide eligible basket items in extra as JSON. Items must respect quantity limits and belong to one organization; sold-out tickets and assigned seating are not eligible. Only non-generated link types can be created and managed here. The create completes synchronously. Check for an existing link before retrying an ambiguous request.",
                 "summary": "Create an organizer tracking link",
                 "parameters": [
                     {
@@ -511,16 +511,6 @@
                                     },
                                     "summary": "Quick checkout tickets"
                                 }
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedTrackingLinkRequest"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedTrackingLinkRequest"
                             }
                         }
                     }
@@ -1191,7 +1181,7 @@
             },
             "put": {
                 "operationId": "updateOrganizerTrackingLink",
-                "description": "Requires a developer key bound to the organization and an employee with Manage Venues or All Access. User-generated links are visible to the seller organization or the owner organization. The existing link must be a Quick Checkout Purchase link. Provide eligible basket items in extra when specifying that type. The server assigns the seller from the current organization. Confirm the saved link before retrying an ambiguous request.",
+                "description": "Requires a developer key bound to the organization and an employee with Manage Venues or All Access. User-generated links are visible to the seller organization or the owner organization. The existing link must be a Quick Checkout Purchase link. Provide eligible basket items in extra as JSON with via=4 to run basket eligibility checks. The server assigns the seller from the current organization; when the owner edits a shared link, the previous seller loses access. Confirm the saved link before retrying an ambiguous request.",
                 "summary": "Update a Quick Checkout Purchase link",
                 "parameters": [
                     {
@@ -1263,22 +1253,21 @@
                                 "$ref": "#/components/schemas/VenueBasedTrackingLinkRequest"
                             },
                             "examples": {
-                                "UpdateDescription": {
+                                "UpdateCheckoutBasket": {
                                     "value": {
-                                        "description": "Updated campaign"
+                                        "via": 4,
+                                        "description": "Updated campaign",
+                                        "extra": [
+                                            {
+                                                "event": 501,
+                                                "ticket_type": 601,
+                                                "quantity": 1,
+                                                "item_type": "ticket"
+                                            }
+                                        ]
                                     },
-                                    "summary": "Update description"
+                                    "summary": "Update checkout basket"
                                 }
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedTrackingLinkRequest"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedTrackingLinkRequest"
                             }
                         }
                     }
@@ -1623,7 +1612,7 @@
             },
             "delete": {
                 "operationId": "deleteOrganizerTrackingLink",
-                "description": "Requires a developer key bound to the organization and an employee with Manage Venues or All Access. User-generated links are visible to the seller organization or the owner organization. Completed purchases prevent deletion. A repeat request after deletion can return 404.",
+                "description": "Requires a developer key bound to the organization and an employee with Manage Venues or All Access. User-generated links are visible to the seller organization or the owner organization. Completed purchases prevent deletion. Rewards membership links also cannot be deleted while in use and return 400. A repeat request after deletion can return 404.",
                 "summary": "Delete an organizer tracking link",
                 "parameters": [
                     {
@@ -1713,49 +1702,13 @@
                                     ],
                                     "properties": {
                                         "detail": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "type": "object",
-                                                    "additionalProperties": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            ]
-                                        },
-                                        "field": {
-                                            "type": [
-                                                "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "error_list": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            }
-                                        },
-                                        "error_code": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "object",
-                                                    "additionalProperties": true
-                                                },
-                                                {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            ]
+                                            "type": "string"
                                         }
                                     }
                                 }
                             }
                         },
-                        "description": "Invalid query parameters."
+                        "description": "The link is in use by a rewards membership."
                     },
                     "401": {
                         "headers": {
@@ -2360,6 +2313,7 @@
                                 "$ref": "#/components/schemas/ViaEnum"
                             }
                         ],
+                        "description": "Manageable link types: employee, venue, affiliate, quick checkout, quick event purchase, and referral.",
                         "minimum": -2147483648,
                         "maximum": 2147483647
                     },
@@ -2384,6 +2338,32 @@
                 },
                 "allOf": [
                     {
+                        "properties": {
+                            "via": {
+                                "anyOf": [
+                                    {
+                                        "const": 1
+                                    },
+                                    {
+                                        "const": 2
+                                    },
+                                    {
+                                        "const": 3
+                                    },
+                                    {
+                                        "const": 4
+                                    },
+                                    {
+                                        "const": 9
+                                    },
+                                    {
+                                        "const": 13
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    {
                         "if": {
                             "required": [
                                 "via"
@@ -2407,6 +2387,46 @@
                                     "minItems": 1
                                 }
                             }
+                        }
+                    },
+                    {
+                        "if": {
+                            "not": {
+                                "required": [
+                                    "via"
+                                ],
+                                "properties": {
+                                    "via": {
+                                        "const": 4
+                                    }
+                                }
+                            }
+                        },
+                        "then": {
+                            "anyOf": [
+                                {
+                                    "required": [
+                                        "event"
+                                    ],
+                                    "properties": {
+                                        "event": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        }
+                                    }
+                                },
+                                {
+                                    "required": [
+                                        "long_url"
+                                    ],
+                                    "properties": {
+                                        "long_url": {
+                                            "type": "string",
+                                            "minLength": 1
+                                        }
+                                    }
+                                }
+                            ]
                         }
                     }
                 ]

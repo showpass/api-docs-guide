@@ -21,6 +21,13 @@
                     },
                     {
                         "in": "query",
+                        "name": "event",
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "in": "query",
                         "name": "gen_visibility",
                         "schema": {
                             "type": "string",
@@ -435,7 +442,7 @@
             },
             "post": {
                 "operationId": "createOrganizerProduct",
-                "description": "Requires a key bound to the organization and an employee with Manage Marketplace or All Access. Sales cutoff fields are available when the product sales end time feature is enabled. The server assigns the organization. The change is processed synchronously. The API accepts no idempotency key. Confirm the result before retrying an ambiguous request.",
+                "description": "Requires a key bound to the organization and an employee with Manage Marketplace or All Access. Sales cutoff fields are available when the product sales end time feature is enabled. On update, include every published variant to keep; omitted variants can be deleted. Include the current shipping_type values to preserve delivery options. The server assigns the organization. The change is processed synchronously. The API accepts no idempotency key. Confirm the result before retrying an ambiguous request.",
                 "summary": "Create an organizer product",
                 "parameters": [
                     {
@@ -499,6 +506,7 @@
                                     "value": {
                                         "name": "Event poster",
                                         "category": 601,
+                                        "image": "https://example.com/poster.png",
                                         "product_attributes": [
                                             {
                                                 "name": "Standard",
@@ -510,16 +518,6 @@
                                     },
                                     "summary": "Product with a variant"
                                 }
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedProductRequest"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedProductRequest"
                             }
                         }
                     },
@@ -1218,7 +1216,7 @@
             },
             "put": {
                 "operationId": "updateOrganizerProduct",
-                "description": "Requires a key bound to the organization and an employee with Manage Marketplace or All Access. Sales cutoff fields are available when the product sales end time feature is enabled. The server assigns the organization. The change is processed synchronously. The API accepts no idempotency key. Confirm the result before retrying an ambiguous request.",
+                "description": "Requires a key bound to the organization and an employee with Manage Marketplace or All Access. Sales cutoff fields are available when the product sales end time feature is enabled. On update, include every published variant to keep; omitted variants can be deleted. Include the current shipping_type values to preserve delivery options. The server assigns the organization. The change is processed synchronously. The API accepts no idempotency key. Confirm the result before retrying an ambiguous request.",
                 "summary": "Update an organizer product",
                 "parameters": [
                     {
@@ -1317,10 +1315,11 @@
                                 "$ref": "#/components/schemas/VenueBasedProductRequest"
                             },
                             "examples": {
-                                "UpdateAnExistingVariant": {
+                                "UpdateAllPublishedVariants": {
                                     "value": {
                                         "name": "Event poster",
                                         "category": 601,
+                                        "image": "https://example.com/poster.png",
                                         "product_attributes": [
                                             {
                                                 "name": "Standard",
@@ -1328,21 +1327,23 @@
                                                 "price": "12.00",
                                                 "inventory": 9,
                                                 "id": 701
+                                            },
+                                            {
+                                                "id": 702,
+                                                "name": "Large",
+                                                "sku": "POSTER-LARGE",
+                                                "price": "18.00",
+                                                "inventory": 5
                                             }
-                                        ]
+                                        ],
+                                        "shipping_type": [
+                                            "st_print",
+                                            "st_delivery"
+                                        ],
+                                        "shipping_cost": "5.00"
                                     },
-                                    "summary": "Update an existing variant"
+                                    "summary": "Update all published variants"
                                 }
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedProductRequest"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedProductRequest"
                             }
                         }
                     },
@@ -2080,15 +2081,6 @@
                         "description": "Page requests are independent and may reflect intervening edits."
                     },
                     {
-                        "name": "q",
-                        "required": false,
-                        "in": "query",
-                        "description": "A search term.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
                         "in": "path",
                         "name": "venue_id",
                         "schema": {
@@ -2811,15 +2803,6 @@
                         "description": "Validated when supplied. This operation returns a single response."
                     },
                     {
-                        "name": "q",
-                        "required": false,
-                        "in": "query",
-                        "description": "A search term.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
                         "in": "path",
                         "name": "venue_id",
                         "schema": {
@@ -3160,15 +3143,6 @@
                             "maximum": 100
                         },
                         "description": "Validated when supplied. This operation returns a single response."
-                    },
-                    {
-                        "name": "q",
-                        "required": false,
-                        "in": "query",
-                        "description": "A search term.",
-                        "schema": {
-                            "type": "string"
-                        }
                     },
                     {
                         "in": "path",
@@ -3525,7 +3499,7 @@
             },
             "delete": {
                 "operationId": "deleteOrganizerProductCategory",
-                "description": "Requires a key bound to the organization and an employee with Manage Marketplace or All Access. A repeated delete can return 404 after the record is removed.",
+                "description": "Requires a key bound to the organization and an employee with Manage Marketplace or All Access. A repeated delete can return 404 after the record is removed. Move products to another category before deleting this one; deleting a category with products can return 500.",
                 "summary": "Delete an organizer product category",
                 "parameters": [
                     {
@@ -3566,15 +3540,6 @@
                             "maximum": 100
                         },
                         "description": "Validated when supplied. This operation returns a single response."
-                    },
-                    {
-                        "name": "q",
-                        "required": false,
-                        "in": "query",
-                        "description": "A search term.",
-                        "schema": {
-                            "type": "string"
-                        }
                     },
                     {
                         "in": "path",
@@ -3858,6 +3823,33 @@
                             }
                         },
                         "description": "The inventory record was deleted."
+                    },
+                    "500": {
+                        "headers": {
+                            "X-Request-ID": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "description": "Request log correlation ID when a key was identified."
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "detail"
+                                    ],
+                                    "properties": {
+                                        "detail": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": "A category that still contains products can fail to delete. Move them first."
                     }
                 },
                 "x-showpass-scopes": [
@@ -3967,15 +3959,6 @@
                         "description": "Multiple values may be separated by commas.",
                         "explode": false,
                         "style": "form"
-                    },
-                    {
-                        "name": "q",
-                        "required": false,
-                        "in": "query",
-                        "description": "A search term.",
-                        "schema": {
-                            "type": "string"
-                        }
                     },
                     {
                         "in": "query",
@@ -4334,15 +4317,6 @@
                             "maximum": 100
                         },
                         "description": "Validated when supplied. This operation returns a single response."
-                    },
-                    {
-                        "name": "q",
-                        "required": false,
-                        "in": "query",
-                        "description": "A search term.",
-                        "schema": {
-                            "type": "string"
-                        }
                     },
                     {
                         "in": "path",
@@ -5736,6 +5710,27 @@
                 },
                 "required": [
                     "name"
+                ],
+                "allOf": [
+                    {
+                        "if": {
+                            "not": {
+                                "required": [
+                                    "id"
+                                ]
+                            }
+                        },
+                        "then": {
+                            "required": [
+                                "price"
+                            ],
+                            "properties": {
+                                "price": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
                 ]
             },
             "VenueBasedProductProductNotification": {
@@ -5789,7 +5784,7 @@
                             "string",
                             "null"
                         ],
-                        "format": "binary"
+                        "description": "Send a base64 encoded image or a supported image URL in JSON."
                     },
                     "is_active": {
                         "type": "boolean"

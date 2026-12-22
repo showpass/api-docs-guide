@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "Showpass Organizer API",
-        "version": "1.0.2",
+        "version": "2.0.1",
         "description": "Events and ticket type operations available to scoped Showpass organizer API keys."
     },
     "paths": {
@@ -44,6 +44,13 @@
                     {
                         "in": "query",
                         "name": "assigned_space__isnull",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "checkout_upsell_eligible",
                         "schema": {
                             "type": "boolean"
                         }
@@ -349,26 +356,6 @@
                             "type": "array",
                             "items": {
                                 "type": "string"
-                            }
-                        },
-                        "description": "Multiple values may be separated by commas.",
-                        "explode": false,
-                        "style": "form"
-                    },
-                    {
-                        "in": "query",
-                        "name": "tickettype__has_payment_plans",
-                        "schema": {
-                            "type": "boolean"
-                        }
-                    },
-                    {
-                        "in": "query",
-                        "name": "tickettype__has_payment_plans__in",
-                        "schema": {
-                            "type": "array",
-                            "items": {
-                                "type": "boolean"
                             }
                         },
                         "description": "Multiple values may be separated by commas.",
@@ -2779,8 +2766,7 @@
                             "integer",
                             "null"
                         ],
-                        "maximum": 2147483647,
-                        "minimum": 0
+                        "readOnly": true
                     },
                     "max_item_purchase_limit": {
                         "type": [
@@ -2799,6 +2785,7 @@
                 },
                 "required": [
                     "id",
+                    "password_use_count",
                     "timezone_local_intent",
                     "venue"
                 ]
@@ -3115,7 +3102,7 @@
                             "string",
                             "null"
                         ],
-                        "maxLength": 64
+                        "readOnly": true
                     },
                     "facebook_category": {
                         "type": [
@@ -3137,7 +3124,8 @@
                         "type": [
                             "boolean",
                             "null"
-                        ]
+                        ],
+                        "readOnly": true
                     },
                     "facebook_page_admin_id": {
                         "type": [
@@ -4014,8 +4002,10 @@
                     "commission_amount_added_credit",
                     "created",
                     "duration_seconds",
+                    "facebook_official_events_id",
                     "frontend_details_url",
                     "has_credit_memo_or_advance",
+                    "has_facebook_tickets_linked",
                     "has_parent_package_collecting_individual_ticket_info",
                     "has_payout",
                     "id",
@@ -4393,13 +4383,6 @@
                         "minimum": -2147483648,
                         "description": "Amount of vouchers. Required by vouchers."
                     },
-                    "facebook_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 64
-                    },
                     "sale_starts_on_custom": {
                         "type": [
                             "string",
@@ -4408,9 +4391,6 @@
                         "format": "date-time"
                     },
                     "inventory_notification_is_sent": {
-                        "type": "boolean"
-                    },
-                    "facebook_is_published": {
                         "type": "boolean"
                     },
                     "inventory_notification_emails": {
@@ -4544,26 +4524,6 @@
                         ],
                         "readOnly": true
                     },
-                    "issued_ticket_type": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "The ticket type that will be released/issued when the payment plan is paid out in full"
-                    },
-                    "has_payment_plans": {
-                        "type": "boolean",
-                        "description": "WILL BE DEPRECATED"
-                    },
-                    "custom_billing_day": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "maximum": 31,
-                        "minimum": 0,
-                        "description": "Can be any value between 0-31. Number willbe use along side with payment plan intervalto determine the billing anchor. 0 means same day billing"
-                    },
                     "exclude_in_confirmation_email": {
                         "type": [
                             "boolean",
@@ -4581,11 +4541,6 @@
                     "voucher_purchases_only": {
                         "type": "boolean",
                         "description": "If ticket type can only be redeemed with vouchers"
-                    },
-                    "is_using_payment_plans": {
-                        "type": "boolean",
-                        "readOnly": true,
-                        "description": "If Ticket Type has Payment Plans Ticket Type Attached to it"
                     },
                     "has_price_lock": {
                         "type": [
@@ -4680,22 +4635,6 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "readOnly": true
-                    },
-                    "fb_fees_and_taxes": {
-                        "type": "object",
-                        "properties": {
-                            "service_charges": {
-                                "type": "number"
-                            },
-                            "taxes": {
-                                "type": "number"
-                            }
-                        },
-                        "required": [
-                            "service_charges",
-                            "taxes"
-                        ],
                         "readOnly": true
                     },
                     "clone_original_ticket_type": {
@@ -4980,95 +4919,6 @@
                         "type": "boolean",
                         "description": "Require info collection from staff box office"
                     },
-                    "payment_scheme": {
-                        "$ref": "#/components/schemas/PaymentSchemeEnum"
-                    },
-                    "payment_plan_interval": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/PaymentPlanIntervalEnum"
-                            },
-                            {
-                                "$ref": "#/components/schemas/BlankEnum"
-                            },
-                            {
-                                "$ref": "#/components/schemas/NullEnum"
-                            }
-                        ]
-                    },
-                    "payment_plan_num_of_installments": {
-                        "type": "integer",
-                        "maximum": 2147483647,
-                        "minimum": 0
-                    },
-                    "payment_plan_final_amount": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "This is the parent ticket type price that has the service fees and taxes"
-                    },
-                    "payment_plan_price": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "This is the parent ticket type price without the service fees and taxes"
-                    },
-                    "stripe_product_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 32
-                    },
-                    "stripe_plan_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 32
-                    },
-                    "payment_plan_installment_flat_price": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "Installment price without fees and taxes"
-                    },
-                    "payment_plan_service_charge": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "Service Charge for each payment"
-                    },
-                    "payment_plan_tax_amount": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "Tax amount for each payment"
-                    },
-                    "payment_plan_fee": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "This is the upfront one time payment plan fee. Charge on the creation of payment plan"
-                    },
                     "custom_match_company_fees": {
                         "type": [
                             "boolean",
@@ -5136,22 +4986,6 @@
                         "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
                         "readOnly": true,
                         "description": "Commission $ added per credit sale ($)"
-                    },
-                    "resdiary_promotion_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Promotion ID from ResDiary.",
-                        "maxLength": 255
-                    },
-                    "resdiary_channel_code": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Channel code from ResDiary.",
-                        "maxLength": 50
                     }
                 },
                 "required": [
@@ -5159,7 +4993,6 @@
                     "commission_amount_added_credit",
                     "enable_price_changes",
                     "external_barcode_inventory",
-                    "fb_fees_and_taxes",
                     "has_location_permissions",
                     "has_price_lock",
                     "has_seat_permissions",
@@ -5168,7 +5001,6 @@
                     "is_bundle",
                     "is_multiscan",
                     "is_redeemable",
-                    "is_using_payment_plans",
                     "match_cc_fees",
                     "match_company_fees",
                     "sale_ends_on",
@@ -5500,24 +5332,6 @@
                     "previous_list",
                     "results"
                 ]
-            },
-            "PaymentPlanIntervalEnum": {
-                "enum": [
-                    "pp_interval_day",
-                    "pp_interval_week",
-                    "pp_interval_month",
-                    "pp_interval_year"
-                ],
-                "type": "string",
-                "description": "* `pp_interval_day` - Day\n* `pp_interval_week` - Week\n* `pp_interval_month` - Month\n* `pp_interval_year` - Year"
-            },
-            "PaymentSchemeEnum": {
-                "enum": [
-                    "ps_one_time_charge",
-                    "ps_payment_plan"
-                ],
-                "type": "string",
-                "description": "* `ps_one_time_charge` - One Time Charge\n* `ps_payment_plan` - Payment Plan"
             },
             "ProviderTypeEnum": {
                 "enum": [
@@ -6523,7 +6337,7 @@
                             "string",
                             "null"
                         ],
-                        "maxLength": 64
+                        "readOnly": true
                     },
                     "facebook_category": {
                         "type": [
@@ -6545,7 +6359,8 @@
                         "type": [
                             "boolean",
                             "null"
-                        ]
+                        ],
+                        "readOnly": true
                     },
                     "facebook_page_admin_id": {
                         "type": [
@@ -7422,8 +7237,10 @@
                     "commission_amount_added_credit",
                     "created",
                     "duration_seconds",
+                    "facebook_official_events_id",
                     "frontend_details_url",
                     "has_credit_memo_or_advance",
+                    "has_facebook_tickets_linked",
                     "has_parent_package_collecting_individual_ticket_info",
                     "has_payout",
                     "id",
@@ -7571,7 +7388,7 @@
                             "string",
                             "null"
                         ],
-                        "maxLength": 64
+                        "readOnly": true
                     },
                     "date_time_to_be_determined": {
                         "type": [
@@ -7655,6 +7472,7 @@
                 "required": [
                     "duration_seconds",
                     "ends_on",
+                    "facebook_official_events_id",
                     "frontend_details_url",
                     "inherited_schedule_messages",
                     "inventory",
@@ -8329,7 +8147,7 @@
                             "string",
                             "null"
                         ],
-                        "maxLength": 64
+                        "readOnly": true
                     },
                     "facebook_category": {
                         "type": [
@@ -8351,7 +8169,8 @@
                         "type": [
                             "boolean",
                             "null"
-                        ]
+                        ],
+                        "readOnly": true
                     },
                     "facebook_page_admin_id": {
                         "type": [
@@ -9228,8 +9047,10 @@
                     "commission_amount_added_credit",
                     "created",
                     "duration_seconds",
+                    "facebook_official_events_id",
                     "frontend_details_url",
                     "has_credit_memo_or_advance",
+                    "has_facebook_tickets_linked",
                     "has_parent_package_collecting_individual_ticket_info",
                     "has_payout",
                     "id",
@@ -9379,31 +9200,27 @@
                         "type": "string",
                         "maxLength": 100
                     },
+                    "parent_ticket_type_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "readOnly": true
+                    },
+                    "is_recurring": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Flag to signify if this tt is part of a recurring event"
+                    },
                     "sale_ends_on": {
                         "type": "string",
                         "format": "date-time",
                         "readOnly": true
                     },
-                    "payment_scheme": {
-                        "$ref": "#/components/schemas/PaymentSchemeEnum"
-                    },
                     "is_bundle": {
                         "type": "boolean"
-                    },
-                    "has_payment_plans": {
-                        "type": "boolean",
-                        "description": "WILL BE DEPRECATED"
-                    },
-                    "is_using_payment_plans": {
-                        "type": "boolean",
-                        "description": "If Ticket Type has Payment Plans Ticket Type Attached to it"
-                    },
-                    "issued_ticket_type": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "The ticket type that will be released/issued when the payment plan is paid out in full"
                     },
                     "minimum_purchase_limit": {
                         "type": [
@@ -9467,6 +9284,7 @@
                     "has_seat_permissions",
                     "id",
                     "name",
+                    "parent_ticket_type_id",
                     "sale_ends_on"
                 ]
             },
@@ -9941,13 +9759,6 @@
                         "minimum": -2147483648,
                         "description": "Amount of vouchers. Required by vouchers."
                     },
-                    "facebook_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 64
-                    },
                     "sale_starts_on_custom": {
                         "type": [
                             "string",
@@ -9956,9 +9767,6 @@
                         "format": "date-time"
                     },
                     "inventory_notification_is_sent": {
-                        "type": "boolean"
-                    },
-                    "facebook_is_published": {
                         "type": "boolean"
                     },
                     "inventory_notification_emails": {
@@ -10092,26 +9900,6 @@
                         ],
                         "readOnly": true
                     },
-                    "issued_ticket_type": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "description": "The ticket type that will be released/issued when the payment plan is paid out in full"
-                    },
-                    "has_payment_plans": {
-                        "type": "boolean",
-                        "description": "WILL BE DEPRECATED"
-                    },
-                    "custom_billing_day": {
-                        "type": [
-                            "integer",
-                            "null"
-                        ],
-                        "maximum": 31,
-                        "minimum": 0,
-                        "description": "Can be any value between 0-31. Number willbe use along side with payment plan intervalto determine the billing anchor. 0 means same day billing"
-                    },
                     "exclude_in_confirmation_email": {
                         "type": [
                             "boolean",
@@ -10129,11 +9917,6 @@
                     "voucher_purchases_only": {
                         "type": "boolean",
                         "description": "If ticket type can only be redeemed with vouchers"
-                    },
-                    "is_using_payment_plans": {
-                        "type": "boolean",
-                        "readOnly": true,
-                        "description": "If Ticket Type has Payment Plans Ticket Type Attached to it"
                     },
                     "has_price_lock": {
                         "type": [
@@ -10228,22 +10011,6 @@
                             "null"
                         ],
                         "minimum": 0,
-                        "readOnly": true
-                    },
-                    "fb_fees_and_taxes": {
-                        "type": "object",
-                        "properties": {
-                            "service_charges": {
-                                "type": "number"
-                            },
-                            "taxes": {
-                                "type": "number"
-                            }
-                        },
-                        "required": [
-                            "service_charges",
-                            "taxes"
-                        ],
                         "readOnly": true
                     },
                     "clone_original_ticket_type": {
@@ -10528,95 +10295,6 @@
                         "type": "boolean",
                         "description": "Require info collection from staff box office"
                     },
-                    "payment_scheme": {
-                        "$ref": "#/components/schemas/PaymentSchemeEnum"
-                    },
-                    "payment_plan_interval": {
-                        "oneOf": [
-                            {
-                                "$ref": "#/components/schemas/PaymentPlanIntervalEnum"
-                            },
-                            {
-                                "$ref": "#/components/schemas/BlankEnum"
-                            },
-                            {
-                                "$ref": "#/components/schemas/NullEnum"
-                            }
-                        ]
-                    },
-                    "payment_plan_num_of_installments": {
-                        "type": "integer",
-                        "maximum": 2147483647,
-                        "minimum": 0
-                    },
-                    "payment_plan_final_amount": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "This is the parent ticket type price that has the service fees and taxes"
-                    },
-                    "payment_plan_price": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "This is the parent ticket type price without the service fees and taxes"
-                    },
-                    "stripe_product_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 32
-                    },
-                    "stripe_plan_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "maxLength": 32
-                    },
-                    "payment_plan_installment_flat_price": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "Installment price without fees and taxes"
-                    },
-                    "payment_plan_service_charge": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "Service Charge for each payment"
-                    },
-                    "payment_plan_tax_amount": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "Tax amount for each payment"
-                    },
-                    "payment_plan_fee": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "format": "decimal",
-                        "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
-                        "description": "This is the upfront one time payment plan fee. Charge on the creation of payment plan"
-                    },
                     "custom_match_company_fees": {
                         "type": [
                             "boolean",
@@ -10684,22 +10362,6 @@
                         "pattern": "^-?\\d{0,17}(?:\\.\\d{0,2})?$",
                         "readOnly": true,
                         "description": "Commission $ added per credit sale ($)"
-                    },
-                    "resdiary_promotion_id": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Promotion ID from ResDiary.",
-                        "maxLength": 255
-                    },
-                    "resdiary_channel_code": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "description": "Channel code from ResDiary.",
-                        "maxLength": 50
                     }
                 },
                 "required": [
@@ -10707,7 +10369,6 @@
                     "commission_amount_added_credit",
                     "enable_price_changes",
                     "external_barcode_inventory",
-                    "fb_fees_and_taxes",
                     "has_location_permissions",
                     "has_price_lock",
                     "has_seat_permissions",
@@ -10716,7 +10377,6 @@
                     "is_bundle",
                     "is_multiscan",
                     "is_redeemable",
-                    "is_using_payment_plans",
                     "match_cc_fees",
                     "match_company_fees",
                     "sale_ends_on",

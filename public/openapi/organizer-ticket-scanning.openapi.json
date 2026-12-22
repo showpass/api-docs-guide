@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "Showpass Organizer Ticket Scanning API",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "description": "Ticket verification, scan history, groups and check-in presets for scoped organizer API keys."
     },
     "paths": {
@@ -3264,7 +3264,7 @@
             },
             "post": {
                 "operationId": "createOrganizerCheckInPreset",
-                "description": "Requires Manage Check-In Presets, Select Items to Scan, or All Access. The x-showpass-employee-permissions extension lists the shared eligibility permissions for the API key scope. The server also checks the preset permissions for this operation. Include both ticket_types and product_attributes. Either array can be empty if another selection is provided. Selected ticket types, product attributes and membership levels must belong to this organization. The server derives the associated events, products and membership groups. Changes apply synchronously. Confirm the outcome before retrying a create request.",
+                "description": "Requires Manage Check-In Presets, Select Items to Scan, or All Access. The x-showpass-employee-permissions extension lists permissions for this operation; x-showpass-key-eligibility-permissions lists the shared eligibility permissions for the key scope. Include both ticket_types and product_attributes. Either array can be empty if another selection is provided. Selected ticket types, product attributes and membership levels must belong to this organization. The server derives the associated events, products and membership groups. Changes apply synchronously. Confirm the outcome before retrying a create request.",
                 "summary": "Create an organizer check-in preset",
                 "parameters": [
                     {
@@ -3319,16 +3319,6 @@
                                     },
                                     "summary": "Example payload"
                                 }
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedCheckInPresetRequest"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedCheckInPresetRequest"
                             }
                         }
                     },
@@ -3642,6 +3632,10 @@
                     "scanning:write"
                 ],
                 "x-showpass-employee-permissions": [
+                    "manage_checkin_presets",
+                    "select_items_to_scan"
+                ],
+                "x-showpass-key-eligibility-permissions": [
                     "scan_tickets",
                     "manage_checkin_presets"
                 ]
@@ -4001,7 +3995,7 @@
             },
             "put": {
                 "operationId": "updateOrganizerCheckInPreset",
-                "description": "Requires Manage Check-In Presets, Select Items to Scan, or All Access. The x-showpass-employee-permissions extension lists the shared eligibility permissions for the API key scope. The server also checks the preset permissions for this operation. Include both ticket_types and product_attributes. Either array can be empty if another selection is provided. Selected ticket types, product attributes and membership levels must belong to this organization. The server derives the associated events, products and membership groups. Changes apply synchronously. Confirm the outcome before retrying a create request.",
+                "description": "Requires Manage Check-In Presets, Select Items to Scan, or All Access. The x-showpass-employee-permissions extension lists permissions for this operation; x-showpass-key-eligibility-permissions lists the shared eligibility permissions for the key scope. Include both ticket_types and product_attributes. Either array can be empty if another selection is provided. Selected ticket types, product attributes and membership levels must belong to this organization. The server derives the associated events, products and membership groups. Changes apply synchronously. Confirm the outcome before retrying a create request.",
                 "summary": "Update an organizer check-in preset",
                 "parameters": [
                     {
@@ -4066,16 +4060,6 @@
                                     },
                                     "summary": "Example payload"
                                 }
-                            }
-                        },
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedCheckInPresetRequest"
-                            }
-                        },
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VenueBasedCheckInPresetRequest"
                             }
                         }
                     },
@@ -4389,13 +4373,17 @@
                     "scanning:write"
                 ],
                 "x-showpass-employee-permissions": [
+                    "manage_checkin_presets",
+                    "select_items_to_scan"
+                ],
+                "x-showpass-key-eligibility-permissions": [
                     "scan_tickets",
                     "manage_checkin_presets"
                 ]
             },
             "delete": {
                 "operationId": "destroyOrganizerCheckInPreset",
-                "description": "Requires Manage Check-In Presets, Select Items to Scan, or All Access. The x-showpass-employee-permissions extension lists the shared eligibility permissions for the API key scope. The server also checks the preset permissions for this operation. Deletes the preset. A repeated request can return 404.",
+                "description": "Requires Manage Check-In Presets, Select Items to Scan, or All Access. The x-showpass-employee-permissions extension lists permissions for this operation; x-showpass-key-eligibility-permissions lists the shared eligibility permissions for the key scope. Deletes the preset. A repeated request can return 404.",
                 "summary": "Delete an organizer check-in preset",
                 "parameters": [
                     {
@@ -4716,6 +4704,10 @@
                     "scanning:write"
                 ],
                 "x-showpass-employee-permissions": [
+                    "manage_checkin_presets",
+                    "select_items_to_scan"
+                ],
+                "x-showpass-key-eligibility-permissions": [
                     "scan_tickets",
                     "manage_checkin_presets"
                 ]
@@ -5461,7 +5453,7 @@
         "/api/venue/{venue_id}/tickets/items/search-by-spu/": {
             "get": {
                 "operationId": "searchOrganizerCheckInTickets",
-                "description": "Requires a developer key bound to the organization and current employee access for the operation. Requires Scan Tickets or All Access.Supply a customer, order or membership check-in code, or an invoice ID. Ticket type and product attribute filters are combined with OR. Results can change between page requests.",
+                "description": "Requires a developer key bound to the organization and current employee access for the operation. Requires Scan Tickets or All Access.Supply a customer, order or membership check-in code, or an invoice ID. Ticket type and product attribute filters are combined with OR. An unrecognized code can still return tickets matching the other filters; a successful search does not verify the code. Use /scan/ to verify a ticket code. Results can change between page requests.",
                 "summary": "Search tickets for check-in",
                 "parameters": [
                     {
@@ -8345,9 +8337,15 @@
                     "product_for_ticket": {
                         "type": [
                             "integer",
-                            "null",
                             "null"
                         ],
+                        "readOnly": true
+                    },
+                    "required_exchange_add_on_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
                         "readOnly": true
                     },
                     "is_scrubbed": {
@@ -9156,9 +9154,15 @@
                     "product_for_ticket": {
                         "type": [
                             "integer",
-                            "null",
                             "null"
                         ],
+                        "readOnly": true
+                    },
+                    "required_exchange_add_on_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
                         "readOnly": true
                     },
                     "is_scrubbed": {

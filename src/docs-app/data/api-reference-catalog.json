@@ -4,9 +4,9 @@
     "title": "Events API",
     "guidePath": "/api/private-api-overview",
     "schemaPath": "/openapi/organizer-events.openapi.json",
-    "contractVersion": "1.0.2",
-    "sha256": "20440a4f5b065f6c06662e7651a19454a3b2266e73721561cacb3b893544d76f",
-    "sourceRevision": "7be8d7c58d930945c23e986f9fc31bf2a5195bcd"
+    "contractVersion": "2.0.1",
+    "sha256": "0ec13806f4bf9d34db446d0574b020492cf38a7e1f472ec838c4b99d13c78c53",
+    "sourceRevision": "82324e521775d8c4d031f5caa347f806a4ca1580"
   },
   {
     "slug": "private-api-inventory",
@@ -15,8 +15,8 @@
     "guidePath": "/api/private-api-overview",
     "schemaPath": "/openapi/organizer-inventory.openapi.json",
     "contractVersion": "1.0.0",
-    "sha256": "622df7ab20ab946b1189174d5401cfad664f5f34682cdc551b8a6bacbb4c0e66",
-    "sourceRevision": "756ab6eebec2fb97f0367c84e4f010eae517abcc"
+    "sha256": "18b6b1654452afa469cb784ae587f9d26add9cf005ad86a03c29c765d93f2e37",
+    "sourceRevision": "e2e303087bf7f4af519449f24b3c665866c97b34"
   },
   {
     "slug": "private-api-ticket-scanning",
@@ -24,9 +24,9 @@
     "description": "Verify ticket codes, record check-in, and manage check-in presets.",
     "guidePath": "/api/private-api-overview",
     "schemaPath": "/openapi/organizer-ticket-scanning.openapi.json",
-    "contractVersion": "1.0.1",
-    "sha256": "deff7ad0e8e4a18892f7bcadc96126a3f634f82869a1e6c50b822c0a53551fe5",
-    "sourceRevision": "0fba452769278cf697f6fce1fc61512775e628d4"
+    "contractVersion": "1.1.0",
+    "sha256": "99732bbab509b0115d6ca7ec187cb0ef2a0b0bead6c924a57749932c0bdc3081",
+    "sourceRevision": "e6d877ec00ec9743bc80ab7983fefea542456877"
   },
   {
     "slug": "private-api-tracking-links-reference",
@@ -35,8 +35,8 @@
     "guidePath": "/api/private-api-overview",
     "schemaPath": "/openapi/organizer-tracking-links.openapi.json",
     "contractVersion": "1.0.0",
-    "sha256": "bfb95a1570fd7ca628a7b3f7cd311ab8ea988764ab9f3e74948035f53190bb0b",
-    "sourceRevision": "68387ffb9343cd839c0fc0150bc35d9ad43b6e10"
+    "sha256": "03b43ab475d488e6878f7328a9876417d8f6a69ebe9f8849b5fe356e4b74e22b",
+    "sourceRevision": "da7d8250757905eee74db81d5a098d4a9cf70238"
   },
   {
     "slug": "private-api-memberships-reference",
