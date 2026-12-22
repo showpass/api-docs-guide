@@ -16,7 +16,11 @@ Below is a list of the events for which Showpass currently provides webhook supp
 | `invoice.void`        | Triggered when a previously completed transaction is voided. This might occur for various reasons, such as correcting an error or handling a chargeback.                                                                               | Successful voiding of a transaction.                         |
 | `invoice.transfer`    | Triggered when a ticket transfer has been completed, and **new invoices and tickets have been generated for the recipient**. This event typically contains the details of the _new_ items for the recipient.                           | Completion of a ticket transfer (recipient's side).          |
 | `invoice.transferred` | Triggered when a ticket transfer has been completed. This event updates the **original invoice and ticket items**, often marking the original tickets as voided or transferred. Use this to manage the status of the original tickets. | Completion of a ticket transfer (original purchaser's side). |
-| `webhook.test`        | A special event that can be triggered manually from the Showpass dashboard to test your webhook endpoint's connectivity and processing capabilities. It usually sends a sample payload.                                                | Manually sent from Showpass webhook settings.                |
+| `webhook.test`        | A manual connectivity test. Its request body is webhook configuration data, including the secret, not an invoice example. Treat it as sensitive. | Manually sent from Showpass webhook settings. |
+
+Invoice event requests have root `event_type`, `id`, `webhook_event_uuid`, and `data` fields. The root `id` is the invoice transaction ID. The `data` field is the serialized invoice at event creation. The root `webhook_event_uuid` identifies an event across deliveries. Test requests use a different body: the webhook configuration, with root `id`, `name`, `url`, `venue`, `is_enabled`, `event_types`, `description`, and `secret`. The test request body has no root `event_type` or `webhook_event_uuid`.
+
+The current signature authenticates only the root `id`, not the body. See [Security](/webhooks/webhooks-security) and the [invoice payload reference](/webhooks/webhooks-payload-invoice-object).
 
 ---
 

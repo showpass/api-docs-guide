@@ -85,12 +85,11 @@ Make sure your server application at the endpoint URL is running and not down.
 - Any processing should be done asynchronously to avoid timeouts
 
 **3xx (Redirects):**
-- Showpass webhooks typically do not follow redirects
-- Ensure your endpoint URL is the direct URL
+- Use the final endpoint URL directly. A redirect is not a successful 2xx acknowledgement.
 
 **4xx (Client Errors):**
 - `400 Bad Request`: Your server might have found an issue with the request format (unlikely if it's from Showpass directly, but possible if a proxy is involved)
-- `401 Unauthorized` / `403 Forbidden`: Check if your endpoint has authentication or IP whitelisting that might be blocking Showpass. Signature verification failures on your end should not result in a `401/403` _to Showpass_; rather, you should process it as an invalid request internally
+- `401 Unauthorized` / `403 Forbidden`: Check your signature verification, secret, proxy, authentication, and access controls. Reject invalid signatures rather than processing the payload.
 - `404 Not Found`: The endpoint URL is incorrect or the path does not exist on your server
 - `405 Method Not Allowed`: Ensure your endpoint is configured to accept `POST` requests
 
@@ -122,6 +121,8 @@ Your endpoint should respond quickly (within a few seconds) with a `2xx` status 
 - **Implement idempotency:** Use the `webhook_event_uuid` to prevent duplicate processing
 - **Test thoroughly:** Use the `webhook.test` event during development and for ongoing health checks
 - **Respond quickly:** Always return a `2xx` status code quickly and process data asynchronously
-- **Log everything:** Maintain your own server-side logs for debugging and auditing purposes
+- **Log safely:** Record event identifiers and delivery outcomes, but redact secrets, signatures, and sensitive invoice or test payload fields.
+
+Receiver non-2xx responses and transport failures are recorded as failed attempts. They do not automatically cause a delivery retry. The dashboard can initiate a manual resend. Only configured exceptions escaping the delivery task trigger its limited task retry policy. The outbound client has a 10 second timeout.
 
 > **Tip:** By regularly checking your webhook logs in the Showpass dashboard and following these troubleshooting steps, you can ensure a reliable and effective webhook integration.

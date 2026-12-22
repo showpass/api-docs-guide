@@ -1,10 +1,10 @@
 # Showpass Webhooks: Introduction
 
-Showpass webhooks enable real-time notifications when events occur in your account, allowing you to automate workflows and integrate with external systems.
+Showpass webhooks send notifications when subscribed organization events occur, allowing you to automate workflows and integrate with external systems. Delivery is asynchronous, so build receivers that tolerate delay and duplicate attempts.
 
 ## What are webhooks?
 
-Webhooks are HTTP callbacks that Showpass sends to your server when specific events happen. Like a new purchase, refund, or ticket transfer. Your application receives instant notifications and can respond automatically.
+Webhooks are HTTP callbacks that Showpass sends to your server when specific events happen, such as a purchase, refund, or ticket transfer. Your application receives an HTTP POST and can respond automatically.
 
 ---
 
@@ -26,15 +26,15 @@ Event is an action within Showpass that triggers a webhook notification. You can
 
 ### Payload
 
-JSON data sent from Showpass containing event details. For invoice events, this includes the complete invoice object with customer info, items purchased, and transaction details.
+JSON data sent from Showpass containing event details. Invoice event payloads contain a selected invoice representation, which can include customer, item, and transaction fields. Check the [invoice payload reference](/webhooks/webhooks-payload-invoice-object) for the documented fields.
 
 ---
 
 ### Secret key
 
-A unique token provided when you create an endpoint. Use this to verify webhook authenticity by validating the `X-SHOWPASS-SIGNATURE` header.
+A unique token provided when you create an endpoint. Use this to validate the `X-SHOWPASS-SIGNATURE` header against the root payload `id`.
 
-> **Security:** Always verify signatures to ensure requests genuinely come from Showpass.
+> **Security:** The current signature covers the root `id`, not the complete body. See [signature verification and its limits](/webhooks/webhooks-security) before acting on payload data.
 
 ---
 
@@ -68,7 +68,7 @@ for fields, examples, and handling older payloads.
 ## Why use webhooks?
 
 ### Real-time automation
-Get immediate notifications as events happen—no polling or manual checks required.
+Receive notifications after subscribed events occur. Reconcile important state with the API when correctness depends on delivery.
 
 ### Seamless integration
 Connect Showpass with CRM systems, email platforms, accounting software, analytics tools, and custom applications.
