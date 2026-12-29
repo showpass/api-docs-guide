@@ -1095,6 +1095,28 @@ components:
         next: { type: string, nullable: true }
         previous: { type: string, nullable: true }
         results: { type: array, items: { $ref: '#/components/schemas/InvoiceSummary' } }
+    InvoiceContact:
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+          nullable: true
+        phone_number:
+          type: string
+          nullable: true
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
     OrganizationInvoice:
       type: object
       additionalProperties: true
@@ -1102,23 +1124,66 @@ components:
         The list and detail endpoints return the same invoice fields. Request invoice lines
         and ticket barcodes separately.
 
+        For purchaser names, check `first_name` and `last_name` on the linked Showpass account
+        (`user`) or organization customer record (`venue_user`). Either record can be null.
+        Guest orders may have only an email address. Names on linked profiles can change.
+
         Each `billing_*` field comes from the billing address recorded on this invoice.
         Missing or blank components are null. Billing details require Administer Transactions
         permission at the organization that owns or sold the invoice. Box office access alone
         and reseller-only access return null for all billing fields.
+
+        Monetary amounts are decimal strings with two decimal places in the invoice currency.
+        Use `final_amount` for the original purchase total and `amount_refunded` for refunds.
+        Adding `service_charges` to `amount_earned` can count fees twice.
       properties:
-        id: { type: integer }
-        transaction_id: { type: string }
-        created: { type: string, format: date-time }
-        updated: { type: string, format: date-time }
-        final_amount: { type: string }
+        id:
+          type: integer
+        transaction_id:
+          type: string
+          description: Order identifier used in the detail URL and the `invoice.purchase` webhook.
+        created:
+          type: string
+          format: date-time
+        updated:
+          type: string
+          format: date-time
+        final_amount:
+          type: string
+          description: Final amount charged to the purchaser on a sale. Matches webhook `net_sales`.
         currency:
           type: string
           description: Currency code for the invoice, such as CAD or USD.
-        amount_paid: { type: string }
-        amount_refunded: { type: string }
-        is_refunded: { type: boolean }
-        email: { type: string, format: email }
+        tax:
+          type: string
+          description: Invoice tax. Matches webhook `total_tax`.
+        amount_earned:
+          type: string
+          description: Organizer revenue, which can include tax and the organizer's share of fees. Matches webhook `gross_revenue`.
+        service_charges:
+          type: string
+          description: Total service fees charged to the customer. Matches webhook `service_fees`.
+        organizer_charges:
+          type: string
+          nullable: true
+          description: Organizer's fee share from credit sales. Matches webhook `organizer_fees`. Null if unrecorded.
+        cash_organizer_charges:
+          type: string
+          nullable: true
+          description: Organizer's fee share from cash sales. Null if unrecorded.
+        amount_paid:
+          type: string
+          description: Amount paid or owed to the payee.
+        amount_refunded:
+          type: string
+          description: Total amount refunded on this invoice.
+        is_refunded:
+          type: boolean
+        email:
+          type: string
+          format: email
+          nullable: true
+          description: Contact email recorded on the invoice. Matches webhook `customer_email`.
         billing_country:
           type: string
           nullable: true
@@ -1147,18 +1212,38 @@ components:
           type: string
           nullable: true
           description: Billing city.
-        phone_number: { type: string, nullable: true }
-        name_on_ticket: { type: string, nullable: true }
-        payment_type: { type: string }
-        type: { type: integer }
-        venue_id: { type: integer }
+        phone_number:
+          type: string
+          nullable: true
+        name_on_ticket:
+          type: string
+          nullable: true
+          description: Ticket holder name, which may differ from the purchaser's name.
+        payment_type:
+          type: string
+        type:
+          type: integer
+        venue_id:
+          type: integer
         venue:
           $ref: '#/components/schemas/Organization'
         user:
-          $ref: '#/components/schemas/User'
-        receipt_url: { type: string, format: uri, nullable: true }
+          $ref: '#/components/schemas/InvoiceContact'
+        venue_user:
+          $ref: '#/components/schemas/InvoiceContact'
+        receipt_url:
+          type: string
+          format: uri
+          nullable: true
       example:
         transaction_id: f1-1068-4af6-be8f-1222417da0f2
+        email: patron@example.com
+        user:
+          id: 123
+          first_name: Alex
+          last_name: Lee
+          email: patron@example.com
+        venue_user: null
         billing_address: 10 Example Street
         billing_unit_number: STE 200
         billing_addressee: River Arts
@@ -1168,6 +1253,13 @@ components:
         billing_country: US
         currency: USD
         final_amount: '110.00'
+        tax: '5.00'
+        amount_earned: '106.00'
+        service_charges: '5.00'
+        organizer_charges: '1.00'
+        cash_organizer_charges: '0.00'
+        amount_refunded: '0.00'
+        is_refunded: false
     PaginatedOrganizationInvoices:
       type: object
       properties:
