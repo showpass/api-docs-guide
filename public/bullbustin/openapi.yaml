@@ -390,6 +390,11 @@ paths:
         endpoint and the invoice tickets endpoint when those records are required.
 
 
+        Each `OrganizationInvoice` includes the invoice currency. Viewing billing details requires
+        the Administer Transactions permission at the organization that owns or sold the invoice.
+        With box office or reseller access alone, all `billing_*` fields are `null`.
+
+
         When using a developer API key, both `created__gte` and `created__lt` are required,
         including when other filters are supplied. Use ISO 8601 timestamps with a timezone
         (for example, `Z` for UTC). The start is inclusive and the end is exclusive.
@@ -506,6 +511,11 @@ paths:
       description: >-
         Returns the same invoice-level shape as the organization invoice list. `invoice_items` and
         `ticket_items` are not embedded in this response.
+
+
+        Each `OrganizationInvoice` includes the invoice currency. Viewing billing details requires
+        the Administer Transactions permission at the organization that owns or sold the invoice.
+        With box office or reseller access alone, all `billing_*` fields are `null`.
       security:
         - OrganizationToken: []
       parameters:
@@ -3636,8 +3646,13 @@ components:
       type: object
       additionalProperties: true
       description: >-
-        Flat invoice-level organization response. Related invoice lines and ticket barcode data are returned
-        by separate endpoints.
+        The list and detail endpoints return the same invoice fields. Request invoice lines
+        and ticket barcodes separately.
+
+        Each `billing_*` field comes from the billing address recorded on this invoice.
+        Missing or blank components are null. Billing details require Administer Transactions
+        permission at the organization that owns or sold the invoice. Box office access alone
+        and reseller-only access return null for all billing fields.
       properties:
         id:
           type: integer
@@ -3651,6 +3666,9 @@ components:
           format: date-time
         final_amount:
           type: string
+        currency:
+          type: string
+          description: Currency code for the invoice, such as CAD or USD.
         amount_paid:
           type: string
         amount_refunded:
@@ -3660,6 +3678,34 @@ components:
         email:
           type: string
           format: email
+        billing_country:
+          type: string
+          nullable: true
+          description: Billing country as stored, which may be a name or code.
+        billing_state:
+          type: string
+          nullable: true
+          description: Billing state or province.
+        billing_address:
+          type: string
+          nullable: true
+          description: Street address as stored, including embedded line breaks. See `billing_unit_number` for a separate second line.
+        billing_unit_number:
+          type: string
+          nullable: true
+          description: Apartment, suite, unit or other second address line as stored.
+        billing_addressee:
+          type: string
+          nullable: true
+          description: Recipient name recorded on the billing address. It can differ from the purchaser's name.
+        billing_zip:
+          type: string
+          nullable: true
+          description: Billing ZIP or postal code as text, preserving leading zeros and spaces.
+        billing_city:
+          type: string
+          nullable: true
+          description: Billing city.
         phone_number:
           type: string
           nullable: true
@@ -3680,6 +3726,17 @@ components:
           type: string
           format: uri
           nullable: true
+      example:
+        transaction_id: f1-1068-4af6-be8f-1222417da0f2
+        billing_address: 10 Example Street
+        billing_unit_number: STE 200
+        billing_addressee: River Arts
+        billing_city: Boston
+        billing_state: MA
+        billing_zip: '02108'
+        billing_country: US
+        currency: USD
+        final_amount: '110.00'
     PaginatedOrganizationInvoices:
       type: object
       properties:
